@@ -1,8 +1,9 @@
 import csv
+import os
 import sqlite3
 from datetime import datetime
 
-DB = "datos.db"
+DB = "/tmp/datos.db" if os.environ.get("VERCEL") else "datos.db"
 
 
 def conectar():
