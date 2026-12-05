@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Resumen del mes - Finanzas Personales{% endblock %}
+
+{# Presentacion: formatea pesos (1.100.000) y porcentajes (45,2). No calcula nada. #}
+{% macro pesos(n) -%}
+${{ "{:,}".format(n).replace(",", ".") }}
+{%- endmacro %}
+
+{% macro decimal(n) -%}
+{{ n|string|replace(".", ",") }}
+{%- endmacro %}
+
+{# Etiqueta de semaforo: el color va acompanado de texto (accesible). #}
+{% macro semaforo_badge(sem) -%}
+{% if sem == "verde" %}
+<span class="semaforo semaforo-verde">Verde: dentro de la regla</span>
+{% elif sem == "rojo" %}
+<span class="semaforo semaforo-rojo">Rojo: fuera de la regla</span>
+{% else %}
+<span class="semaforo semaforo-neutro">Solo informativo</span>
+{% endif %}
+{%- endmacro %}
+
+{% block contenido %}
+<h2 class="titulo-seccion">Resumen del mes {{ resumen.mes }}</h2>
+
+<div class="cifras">
+    <div class="tarjeta cifra">
+        <span class="cifra-etiqueta">Ingresos del mes</span>
+        <span class="cifra-valor valor-ingreso">{{ pesos(resumen.ingresos) }}</span>
+    </div>
+    <div class="tarjeta cifra">
+        <span class="cifra-etiqueta">Gastos del mes</span>
+        <span class="cifra-valor valor-gasto">{{ pesos(resumen.gastos) }}</span>
+    </div>
+    <div class="tarjeta cifra">
+        <span class="cifra-etiqueta">Saldo del mes</span>
+        <span class="cifra-valor">{{ pesos(resumen.saldo) }}</span>
+        <span class="cifra-nota">Ingresos menos gastos</span>
+    </div>
+    <div class="tarjeta cifra">
+        <span class="cifra-etiqueta">Por clasificar</span>
+        <span class="cifra-valor">{{ resumen.por_clasificar }}</span>
+        <span class="cifra-nota"><a href="/movimientos" class="enlace">Clasificar en Movimientos</a></span>
+    </div>
+</div>
+
+<h2 class="titulo-seccion">Regla 50/30/20</h2>
+<p class="pista">Esenciales: máximo 50 %. Disfrute: máximo 30 %. Ahorro + inversión: mínimo 20 %. Todos se miden frente al ingreso del mes.</p>
+
+<ul class="lista-categorias">
+    {% for c in resumen.categorias %}
+    <li class="categoria">
+        <div class="categoria-cabecera">
+            <span class="categoria-nombre">{{ c.categoria }}</span>
+            <span class="categoria-monto">{{ pesos(c.monto) }}</span>
+        </div>
+        {% if c.porcentaje is none %}
+            <p class="nota-neutra">Sin ingresos este mes: no se puede calcular el porcentaje.</p>
+            <span class="semaforo semaforo-neutro">Sin ingresos</span>
+        {% else %}
+            <div class="categoria-porcentaje">{{ decimal(c.porcentaje) }} %</div>
+            <div class="barra" role="img" aria-label="{{ c.categoria }}: {{ decimal(c.porcentaje) }} % del ingreso">
+                <div class="barra-relleno" style="width: {{ c.porcentaje }}%"></div>
+            </div>
+            <div class="categoria-porcentaje-texto">del ingreso del mes</div>
+            {{ semaforo_badge(c.semaforo) }}
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="tarjeta ahorro-inversion">
+    <span class="cifra-etiqueta">Ahorro + inversión (ahorro, renta fija y renta variable)</span>
+    <span class="cifra-valor">{{ pesos(resumen.ahorro_inversion.monto) }}</span>
+    {% if resumen.ahorro_inversion.porcentaje is none %}
+        <p class="nota-neutra">Sin ingresos este mes: no se puede calcular el porcentaje.</p>
+        <span class="semaforo semaforo-neutro">Sin ingresos</span>
+    {% else %}
+        <div class="categoria-porcentaje">{{ decimal(resumen.ahorro_inversion.porcentaje) }} %</div>
+        <div class="barra" role="img" aria-label="Ahorro más inversión: {{ decimal(resumen.ahorro_inversion.porcentaje) }} % del ingreso">
+            <div class="barra-relleno" style="width: {{ resumen.ahorro_inversion.porcentaje }}%"></div>
+        </div>
+        {{ semaforo_badge(resumen.ahorro_inversion.semaforo) }}
+    {% endif %}
+</div>
+
+<h2 class="titulo-seccion">Colchón de emergencia</h2>
+<div class="tarjeta">
+    <div class="colchon-grid">
+        <div>
+            <span class="cifra-etiqueta">Total ahorrado en el colchón</span>
+            <span class="cifra-valor">{{ pesos(resumen.colchon.total) }}</span>
+        </div>
+        <div>
+            <span class="cifra-etiqueta">Meses de gastos esenciales cubiertos</span>
+            {% if resumen.colchon.meses_cubiertos is none %}
+                <p class="nota-neutra">Este mes no hay gastos esenciales, así que no se pueden calcular los meses.</p>
+            {% else %}
+                <span class="cifra-valor">{{ decimal(resumen.colchon.meses_cubiertos) }} de 3</span>
+            {% endif %}
+        </div>
+        <div>
+            <span class="cifra-etiqueta">Falta para llegar a 3 meses</span>
+            <span class="cifra-valor">{{ pesos(resumen.colchon.falta_para_3_meses) }}</span>
+            <span class="cifra-nota">Meta de 3 meses: {{ pesos(resumen.colchon.meta_3_meses) }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

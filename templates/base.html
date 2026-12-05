@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Finanzas Personales{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1 class="logo">Finanzas Personales</h1>
+            <nav class="navegacion">
+                <a href="/" class="boton-nav">Resumen del mes</a>
+                <a href="/movimientos" class="boton-nav activo">Movimientos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenido">
+        <div class="contenedor">
+            {% block contenido %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="pie">
+        <div class="contenedor">
+            <p>&copy; 2026 Finanzas Personales. App local, sin IA.</p>
+        </div>
+    </footer>
+</body>
+</html>
